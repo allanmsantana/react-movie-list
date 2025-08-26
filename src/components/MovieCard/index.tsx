@@ -1,34 +1,37 @@
-import './styles.css'
+import "./styles.css";
 
-interface IMovieCardProps { 
-    movie: { 
-        title: string
-        release_date: string
-        url: string
-    }
+interface IMovieCardProps {
+  movie: {
+    title: string;
+    release_date: string;
+    poster_path: string;
+  };
 }
 
 function MovieCard({ movie }: IMovieCardProps) {
-    function handleLikeClick() {
-        alert("Clicked!");
-    }
+  function handleLikeClick() {
+    alert("Clicked!");
+  }
 
-    return (
-        <div className="movie-card">
-            <div className="movie-poster">
-                <img src={movie.url} alt={movie.title} />
-                <div className="movie-overlay">
-                    <button className="favorite-btn" onClick={handleLikeClick}>
-                        ♥
-                    </button>
-                </div>
-            </div>
-            <div className="movie-info">
-                <h3>{movie.title}</h3>
-                <p>{movie.release_date}</p>
-            </div>
+  return (
+    <div className="movie-card">
+      <div className="movie-poster">
+        <img
+          src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
+          alt={movie.title}
+        />
+        <div className="movie-overlay">
+          <button className="favorite-btn" onClick={handleLikeClick}>
+            ♥
+          </button>
         </div>
-    )
+      </div>
+      <div className="movie-info">
+        <h3>{movie.title}</h3>
+        <p>{movie.release_date?.split("-")[0]}</p>
+      </div>
+    </div>
+  );
 }
 
 export default MovieCard;

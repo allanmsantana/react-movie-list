@@ -1,6 +1,7 @@
 import type { FormEvent } from "react";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getPopularMovies, searchMovies } from "@/services/api";
 
 // Components
 import MovieCard from "@/components/MovieCard";
@@ -9,20 +10,55 @@ import "./styles.css";
 
 interface IHomeProps {}
 
+interface IMovie {
+  id: number;
+  title: string;
+  release_date: string;
+  poster_path: string;
+}
+
 function Home({}: IHomeProps) {
   const [searchQuery, setSearchQuery] = useState("");
+  const [movies, setMovies] = useState<IMovie[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  const movies = [
-    { id: 1, title: "John Wick", release_date: "2020", url: "" },
-    { id: 2, title: "Terminator", release_date: "1999", url: "" },
-    { id: 3, title: "The Matrix", release_date: "1998", url: "" },
-  ];
+  useEffect(() => {
+    const loadPopularMovies = async () => {
+      try {
+        const popularMovies = await getPopularMovies();
+        setMovies(popularMovies);
+      } catch (err) {
+        console.log(err);
+        setError("Failed to load movies...");
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  function handleSearch(e: FormEvent<HTMLFormElement>) {
+    loadPopularMovies();
+  }, []);
+
+  const handleSearch = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
+    if (!searchQuery.trim()) return;
+    if (loading) return;
+
+    setLoading(true);
+    try {
+      const searchResults = await searchMovies(searchQuery);
+      setMovies(searchResults);
+      setError(null);
+    } catch (err) {
+      console.log(err);
+      setError("Failed to search movies...");
+    } finally {
+      setLoading(false);
+    }
+
     setSearchQuery("");
-  }
+  };
 
   return (
     <div className="home">
@@ -38,11 +74,16 @@ function Home({}: IHomeProps) {
           Search
         </button>
       </form>
-      <div className="movies-grid">
-        {movies.map((movie) => (
-          <MovieCard key={movie.id} movie={movie} />
-        ))}
-      </div>
+      {error && <div className="error-message">{error}</div>}
+      {loading ? (
+        <div className="loading">Loading...</div>
+      ) : (
+        <div className="movies-grid">
+          {movies.map((movie) => (
+            <MovieCard key={movie.id} movie={movie} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
