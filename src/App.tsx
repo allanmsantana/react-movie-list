@@ -1,14 +1,20 @@
-import './App.css'
+import { Route, Routes } from "react-router-dom";
 
 // Pages
-import Home from './pages/Home'
+import Home from "./pages/Home";
+import Favorites from "./pages/Favorites";
+
+import "./App.css";
 
 function App() {
   return (
-    <>
-      <Home/>
-    </>
-  )
+    <main className="main-content">
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/favorites" element={<Favorites />} />
+      </Routes>
+    </main>
+  );
 }
 
-export default App
+export default App;
