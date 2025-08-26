@@ -7,11 +7,14 @@ import Favorites from "./pages/Favorites";
 // Components
 import NavBar from "./components/NavBar";
 
+// Contexts
+import { MovieProvider } from "./contexts/MovieContext";
+
 import "./App.css";
 
 function App() {
   return (
-    <div>
+    <MovieProvider>
       <NavBar />
       <main className="main-content">
         <Routes>
@@ -19,7 +22,7 @@ function App() {
           <Route path="/favorites" element={<Favorites />} />
         </Routes>
       </main>
-    </div>
+    </MovieProvider>
   );
 }
 

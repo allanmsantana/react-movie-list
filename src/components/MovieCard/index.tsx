@@ -1,7 +1,10 @@
+import { useMovieContext } from "@/contexts/MovieContext";
 import "./styles.css";
+import type { MouseEventHandler } from "react";
 
 interface IMovieCardProps {
   movie: {
+    id: number;
     title: string;
     release_date: string;
     poster_path: string;
@@ -9,9 +12,16 @@ interface IMovieCardProps {
 }
 
 function MovieCard({ movie }: IMovieCardProps) {
-  function handleLikeClick() {
-    alert("Clicked!");
-  }
+  const { isFavorite, addToFavorites, removeFromFavorites } =
+    useMovieContext()!;
+  const favorite = isFavorite(movie.id);
+
+  const handleLikeClick: MouseEventHandler<HTMLButtonElement> = (e) => {
+    e.preventDefault();
+
+    if (favorite) removeFromFavorites(movie.id);
+    else addToFavorites(movie);
+  };
 
   return (
     <div className="movie-card">
@@ -21,7 +31,10 @@ function MovieCard({ movie }: IMovieCardProps) {
           alt={movie.title}
         />
         <div className="movie-overlay">
-          <button className="favorite-btn" onClick={handleLikeClick}>
+          <button
+            className={`favorite-btn ${favorite ? "active" : ""}`}
+            onClick={handleLikeClick}
+          >
             ♥
           </button>
         </div>
